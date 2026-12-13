@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le Cercle — Curated Hotels</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #10242e;
+      --ink-soft: #28414a;
+      --sand: #eee4cf;
+      --cream: #faf7ef;
+      --clay: #b9683d;
+      --clay-light: #c98b63;
+      --line: rgba(16,36,46,.13);
+      --serif: "Cormorant Garamond", serif;
+      --sans: "DM Sans", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--cream); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    img { display: block; width: 100%; }
+    .wrap { max-width: 1180px; margin: auto; padding: 0 40px; }
+
+    .nav {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(250,247,239,.18);
+      position: absolute;
+      z-index: 10;
+      width: 100%;
+      padding: 0 40px;
+      color: var(--cream);
+    }
+    .brand { font: italic 500 25px/1 var(--serif); letter-spacing: -.02em; }
+    .nav-links { display: flex; gap: 34px; font-size: 13px; }
+    .nav-links a { opacity: .85; transition: opacity .2s; }
+    .nav-links a:hover { opacity: 1; }
+    .nav-account { display: flex; align-items: center; gap: 9px; font-size: 13px; }
+    .avatar { width: 31px; height: 31px; border-radius: 50%; background: rgba(250,247,239,.18); display:grid; place-items:center; border: 1px solid rgba(250,247,239,.35); }
+
+    .hero {
+      min-height: 610px;
+      height: 78vh;
+      max-height: 760px;
+      position: relative;
+      background:
+        linear-gradient(90deg, rgba(12,33,43,.84) 0%, rgba(12,33,43,.42) 52%, rgba(12,33,43,.08) 100%),
+        url("assets/hotel-exterior.jpg") center 58%/cover;
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+    }
+    .hero-content { padding: 74px 0 0; max-width: 610px; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 600; color: var(--clay-light); margin-bottom: 19px; }
+    .hero h1 { font: 500 clamp(48px,6vw,82px)/.92 var(--serif); letter-spacing: -.035em; max-width: 590px; }
+    .hero h1 em { color: #dcc6a5; font-weight: 400; }
+    .hero-copy { margin-top: 22px; max-width: 440px; font-size: 15px; line-height: 1.65; color: rgba(250,247,239,.78); }
+
+    .booking {
+      position: absolute;
+      left: 50%;
+      bottom: -48px;
+      transform: translateX(-50%);
+      width: min(1100px, calc(100% - 80px));
+      height: 96px;
+      background: var(--cream);
+      color: var(--ink);
+      box-shadow: 0 16px 45px rgba(16,36,46,.12);
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr .9fr;
+      align-items: stretch;
+      z-index: 5;
+    }
+    .booking-field { border-right: 1px solid var(--line); padding: 19px 24px; display: flex; flex-direction: column; justify-content: center; }
+    .booking-field label { font-size: 10px; text-transform: uppercase; letter-spacing: .13em; color: #7a817e; margin-bottom: 8px; }
+    .booking-field input, .booking-field select { border: 0; background: transparent; color: var(--ink); outline: none; width: 100%; }
+    .booking-field input::placeholder { color: var(--ink); opacity: 1; }
+    .search-btn { margin: 12px; background: var(--clay); color: white; border: 0; transition: background .2s, transform .2s; }
+    .search-btn:hover { background: #a85a34; }
+    .search-btn:active { transform: scale(.98); }
+
+    main { padding-top: 118px; }
+    .section-head { display:flex; justify-content: space-between; align-items: end; margin-bottom: 34px; }
+    .section-head h2 { font: 500 44px/1 var(--serif); letter-spacing: -.02em; }
+    .section-head p { color: #69787c; font-size: 13px; max-width: 410px; text-align: right; }
+
+    .hotel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 110px; }
+    .hotel-card { background: white; border: 1px solid var(--line); transition: transform .35s, box-shadow .35s; }
+    .hotel-card:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgba(16,36,46,.09); }
+    .hotel-image { height: 290px; position: relative; overflow: hidden; }
+    .hotel-card:nth-child(1) .hotel-image { background: linear-gradient(135deg,#b7a27f,#1f4b5c); }
+    .hotel-card:nth-child(2) .hotel-image { background: linear-gradient(135deg,#d0b48b,#6f8991); }
+    .hotel-card:nth-child(3) .hotel-image { background: linear-gradient(135deg,#e1c7a1,#b9693d); }
+    .hotel-card:nth-child(4) .hotel-image { background: linear-gradient(135deg,#96aaa4,#d9cbb0); }
+    .hotel-card:nth-child(5) .hotel-image { background: linear-gradient(135deg,#c8865c,#173b49); }
+    .hotel-card:nth-child(6) .hotel-image { background: linear-gradient(135deg,#f0d4aa,#7c8664); }
+    .concierge-image { background: linear-gradient(135deg,#d7cbb2,#536d70); }
+    .hotel-image img { height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22,1,.36,1); }
+    .hotel-card:hover .hotel-image img { transform: scale(1.035); }
+    .hotel-tag { position:absolute; left:16px; top:16px; background:rgba(250,247,239,.93); padding:7px 10px; font-size:9px; text-transform:uppercase; letter-spacing:.12em; }
+    .save { position:absolute; right:14px; top:14px; width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.55); background:rgba(16,36,46,.24); backdrop-filter:blur(5px); color:white; display:grid; place-items:center; }
+    .save.saved { background:var(--clay); border-color:var(--clay); }
+    .hotel-info { padding: 22px 22px 20px; }
+    .hotel-location { font-size: 9px; text-transform: uppercase; letter-spacing: .15em; color: var(--clay); margin-bottom: 8px; }
+    .hotel-name { font: 500 27px/1.05 var(--serif); margin-bottom: 11px; }
+    .hotel-meta { display:flex; justify-content:space-between; align-items:end; border-top:1px solid var(--line); padding-top:15px; }
+    .hotel-meta span { font-size:11px; color:#718084; }
+    .hotel-price { text-align:right; }
+    .hotel-price strong { display:block; font:500 21px var(--serif); }
+    .hotel-price small { font-size:9px; color:#718084; }
+
+    .experience { background: var(--ink); color: var(--cream); padding: 90px 0; }
+    .experience-grid { display:grid; grid-template-columns:.75fr 1.25fr; gap:90px; align-items:center; }
+    .experience h2 { font:500 48px/1.02 var(--serif); margin:14px 0 22px; }
+    .experience-copy { color:rgba(250,247,239,.66); line-height:1.75; font-size:13px; max-width:390px; }
+    .experience-list { display:grid; grid-template-columns:repeat(3,1fr); border:1px solid rgba(250,247,239,.16); }
+    .experience-item { min-height:230px; padding:28px 24px; border-right:1px solid rgba(250,247,239,.16); display:flex; flex-direction:column; justify-content:flex-end; }
+    .experience-item:last-child { border-right:0; }
+    .experience-item span { font: italic 40px var(--serif); color:var(--clay-light); margin-bottom:auto; }
+    .experience-item h3 { font:500 20px var(--serif); margin-bottom:8px; }
+    .experience-item p { font-size:11px; line-height:1.55; color:rgba(250,247,239,.58); }
+
+    .concierge { padding:100px 0; }
+    .concierge-grid { display:grid; grid-template-columns:1fr 1fr; gap:70px; align-items:center; }
+    .concierge-image { height:480px; overflow:hidden; }
+    .concierge-image img { height:100%; object-fit:cover; }
+    .concierge h2 { font:500 44px/1.05 var(--serif); margin:14px 0 18px; }
+    .concierge p { color:#66777a; line-height:1.7; font-size:13px; max-width:460px; }
+    .concierge-link { display:inline-flex; margin-top:28px; align-items:center; gap:12px; font-size:12px; border-bottom:1px solid var(--ink); padding-bottom:7px; }
+
+    footer { background:#0b1e27; color:rgba(250,247,239,.68); padding:60px 0 28px; }
+    .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; padding-bottom:50px; }
+    .footer-brand { color:var(--cream); font:italic 500 28px var(--serif); margin-bottom:15px; }
+    .footer-grid p { max-width:260px; font-size:11px; line-height:1.7; }
+    .footer-grid h4 { color:var(--cream); font-size:11px; margin-bottom:15px; }
+    .footer-grid a { display:block; font-size:11px; margin:9px 0; }
+    .footer-bottom { border-top:1px solid rgba(250,247,239,.12); padding-top:22px; display:flex; justify-content:space-between; font-size:9px; }
+
+    .toast { position:fixed; right:24px; bottom:24px; background:var(--ink); color:white; padding:14px 18px; font-size:12px; box-shadow:0 12px 30px rgba(16,36,46,.22); transform:translateY(90px); opacity:0; transition:.35s; z-index:20; }
+    .toast.show { transform:translateY(0); opacity:1; }
+
+    @media (max-width:900px) {
+      .nav-links { display:none; }
+      .hero { height:650px; }
+      .booking { width:calc(100% - 48px); height:auto; grid-template-columns:1fr 1fr; }
+      .booking-field { min-height:82px; }
+      .search-btn { min-height:58px; }
+      main { padding-top:190px; }
+      .hotel-grid { grid-template-columns:1fr 1fr; }
+      .experience-grid, .concierge-grid { grid-template-columns:1fr; gap:40px; }
+    }
+    @media (max-width:620px) {
+      .wrap { padding:0 20px; }
+      .nav { padding:0 20px; }
+      .nav-account span { display:none; }
+      .hero { height:600px; }
+      .hero h1 { font-size:48px; }
+      .booking { width:calc(100% - 40px); grid-template-columns:1fr; }
+      .booking-field { border-right:0; border-bottom:1px solid var(--line); }
+      main { padding-top:250px; }
+      .section-head { display:block; }
+      .section-head p { text-align:left; margin-top:12px; }
+      .hotel-grid { grid-template-columns:1fr; }
+      .hotel-image { height:260px; }
+      .experience-list { grid-template-columns:1fr; }
+      .experience-item { border-right:0; border-bottom:1px solid rgba(250,247,239,.16); min-height:180px; }
+      .footer-grid { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <a class="brand" href="#top">Le Cercle</a>
+    <div class="nav-links">
+      <a href="#hotels">Hotels</a>
+      <a href="#experience">Experiences</a>
+      <a href="#concierge">Concierge</a>
+    </div>
+    <div class="nav-account"><span>Guest account</span><div class="avatar">G</div></div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-content">
+        <div class="eyebrow">Private collection · Costa del Sol</div>
+        <h1>Places worth<br><em>travelling for</em></h1>
+        <p class="hero-copy">A handpicked collection of intimate hotels, coastal hideaways and landmark stays — selected for their sense of place.</p>
+      </div>
+    </div>
+    <form class="booking" id="bookingForm">
+      <div class="booking-field">
+        <label for="destination">Destination</label>
+        <input id="destination" name="destination" placeholder="Marbella, Spain">
+      </div>
+      <div class="booking-field">
+        <label for="checkin">Check in</label>
+        <input id="checkin" name="checkin" type="date">
+      </div>
+      <div class="booking-field">
+        <label for="checkout">Check out</label>
+        <input id="checkout" name="checkout" type="date">
+      </div>
+      <button class="search-btn" type="submit">Check availability</button>
+    </form>
+  </header>
+
+  <main>
+    <section class="wrap" id="hotels">
+      <div class="section-head">
+        <h2>The hotel edit</h2>
+        <p>Six remarkable addresses across the coast, each chosen for character, setting and service.</p>
+      </div>
+      <div class="hotel-grid">
+        <article class="hotel-card">
+          <div class="hotel-image">
+            <img src="assets/hotel-room-1.jpg" alt="Hotel bedroom with a bright balcony view">
+            <span class="hotel-tag">Guest favourite</span>
+            <button class="save" aria-label="Save Villa Serena">♡</button>
+          </div>
+          <div class="hotel-info">
+            <div class="hotel-location">Marbella · Golden Mile</div>
+            <h3 class="hotel-name">Marbella Club</h3>
+            <div class="hotel-meta">
+              <span>Private beach · Spa · 9 suites</span>
+              <div class="hotel-price"><strong>€480</strong><small>from / night</small></div>
+            </div>
+          </div>
+        </article>
+        <article class="hotel-card">
+          <div class="hotel-image">
+            <img src="assets/hotel-room-2.jpg" alt="Warmly lit luxury hotel bedroom">
+            <span class="hotel-tag">Coastal</span>
+            <button class="save" aria-label="Save Puente Romano">♡</button>
+          </div>
+          <div class="hotel-info">
+            <div class="hotel-location">Marbella · Puente Romano</div>
+            <h3 class="hotel-name">Puente Romano</h3>
+            <div class="hotel-meta">
+              <span>Beach club · Dining · Golf</span>
+              <div class="hotel-price"><strong>€620</strong><small>from / night</small></div>
+            </div>
+          </div>
+        </article>
+        <article class="hotel-card">
+          <div class="hotel-image">
+            <img src="assets/hotel-room-3.jpg" alt="Contemporary hotel suite with a king bed">
+            <span class="hotel-tag">New to the edit</span>
+            <button class="save" aria-label="Save La Zambra">♡</button>
+          </div>
+          <div class="hotel-info">
+            <div class="hotel-location">Mijas · Sierra de las Nieves</div>
+            <h3 class="hotel-name">La Zambra</h3>
+            <div class="hotel-meta">
+              <span>Wellness · 197 rooms · Gardens</span>
+              <div class="hotel-price"><strong>€340</strong><small>from / night</small></div>
+            </div>
+          </div>
+        </article>
+        <article class="hotel-card">
+          <div class="hotel-image">
+            <img src="assets/hotel-room-4.jpg" alt="Hotel room with ocean views">
+            <span class="hotel-tag">Boutique</span>
+            <button class="save" aria-label="Save Villa Le Blonde">♡</button>
+          </div>
+          <div class="hotel-info">
+            <div class="hotel-location">Estepona · New Golden Mile</div>
+            <h3 class="hotel-name">Nobu Hotel</h3>
+            <div class="hotel-meta">
+              <span>Rooftop · Spa · 152 rooms</span>
+              <div class="hotel-price"><strong>€390</strong><small>from / night</small></div>
+            </div>
+          </div>
+        </article>
+        <article class="hotel-card">
+          <div class="hotel-image">
+            <img src="assets/hotel-room-5.jpg" alt="Bright hotel room with twin beds">
+            <span class="hotel-tag">Iconic</span>
+            <button class="save" aria-label="Save Gran Hotel Miramar">♡</button>
+          </div>
+          <div class="hotel-info">
+            <div class="hotel-location">Málaga · Paseo Reding</div>
+            <h3 class="hotel-name">Gran Hotel Miramar</h3>
+            <div class="hotel-meta">
+              <span>Seafront · Palace · 200 rooms</span>
+              <div class="hotel-price"><strong>€290</strong><small>from / night</small></div>
+            </div>
+          </div>
+        </article>
+        <article class="hotel-card">
+          <div class="hotel-image">
+            <img src="assets/hotel-room-2.jpg" alt="Warmly lit luxury hotel bedroom">
+            <span class="hotel-tag">Wellness</span>
+            <button class="save" aria-label="Save Anantara Villa Padierna">♡</button>
+          </div>
+          <div class="hotel-info">
+            <div class="hotel-location">Benahavís · Marbella</div>
+            <h3 class="hotel-name">Villa Padierna</h3>
+            <div class="hotel-meta">
+              <span>Championship golf · Spa · 129 rooms</span>
+              <div class="hotel-price"><strong>€420</strong><small>from / night</small></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="experience" id="experience">
+      <div class="wrap experience-grid">
+        <div>
+          <div class="eyebrow">Beyond the room</div>
+          <h2>Make it<br>exceptional</h2>
+          <p class="experience-copy">Every stay can be shaped around you. From late check-in and private transfers to tables at the coast's hardest-to-book restaurants.</p>
+        </div>
+        <div class="experience-list">
+          <div class="experience-item"><span>01</span><h3>Private arrival</h3><p>Airport collection, fast-track service and an unhurried journey to the hotel.</p></div>
+          <div class="experience-item"><span>02</span><h3>Tables & tables</h3><p>Priority reservations at celebrated restaurants and secluded beach clubs.</p></div>
+          <div class="experience-item"><span>03</span><h3>Local access</h3><p>Curated itineraries, private guides and experiences known to a select few.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="concierge wrap" id="concierge">
+      <div class="concierge-grid">
+        <div class="concierge-image">
+          <img src="assets/hotel-room-4.jpg" alt="Quiet hotel room overlooking the coast">
+        </div>
+        <div>
+          <div class="eyebrow">Le Cercle concierge</div>
+          <h2>A stay considered<br>from every angle</h2>
+          <p>Share where you would like to go, how you like to travel and the moments that matter. Our concierge team will handle the details before you arrive.</p>
+          <a class="concierge-link" href="mailto:concierge@lecercle.com">Speak to the concierge <span>→</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div><div class="footer-brand">Le Cercle</div><p>Remarkable places and considered journeys across the Costa del Sol.</p></div>
+        <div><h4>Discover</h4><a href="#hotels">Hotels</a><a href="#experience">Experiences</a></div>
+        <div><h4>Guest services</h4><a href="#concierge">Concierge</a><a href="mailto:concierge@lecercle.com">Contact</a></div>
+        <div><h4>Le Cercle</h4><a href="#top">About</a><a href="#top">Privacy</a></div>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Le Cercle</span><span>Marbella · Costa del Sol</span></div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const today = new Date();
+    const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+    const addThree = new Date(today); addThree.setDate(today.getDate() + 3);
+    const iso = d => d.toISOString().slice(0, 10);
+    document.querySelector('#checkin').value = iso(tomorrow);
+    document.querySelector('#checkout').value = iso(addThree);
+
+    const toast = document.querySelector('#toast');
+    let toastTimer;
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    document.querySelector('#bookingForm').addEventListener('submit', event => {
+      event.preventDefault();
+      showToast('Searching the Le Cercle collection…');
+      document.querySelector('#hotels').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('.save').forEach(button => {
+      button.addEventListener('click', () => {
+        button.classList.toggle('saved');
+        const saved = button.classList.contains('saved');
+        button.textContent = saved ? '♥' : '♡';
+        showToast(saved ? 'Hotel saved to your stays' : 'Hotel removed');
+      });
+    });
+
+    document.querySelectorAll('img').forEach(image => {
+      image.addEventListener('error', () => image.style.display = 'none');
+    });
+  </script>
+</body>
+</html>
